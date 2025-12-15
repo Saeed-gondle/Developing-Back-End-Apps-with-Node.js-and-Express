@@ -1,33 +1,37 @@
-const express = require('express');
+const express = require("express");
 let books = require("../books.js");
 let isValid = require("./auth_users.js").isValid;
 let users = require("./auth_users.js").users;
 const public_users = express.Router();
-const axios = require('axios');
+const axios = require("axios");
 
 public_users.post("/register", (req, res) => {
   const username = req.body.username;
   const password = req.body.password;
 
   if (!username || !password) {
-    return res.status(400).json({ message: "Username and password are required" });
+    return res
+      .status(400)
+      .json({ message: "Username and password are required" });
   }
 
   if (!isValid(username)) {
     return res.status(400).json({ message: "User already exists!" });
   }
 
-  users.push({ "username": username, "password": password });
-  return res.status(200).json({ message: "User successfully registered. Now you can login" });
+  users.push({ username: username, password: password });
+  return res
+    .status(200)
+    .json({ message: "User successfully registered. Now you can login" });
 });
 
 // Get the book list available in the shop
-public_users.get('/', function (req, res) {
+public_users.get("/", function (req, res) {
   res.send(JSON.stringify(books, null, 4));
 });
 
 // Get book details based on ISBN
-public_users.get('/isbn/:isbn', function (req, res) {
+public_users.get("/isbn/:isbn", function (req, res) {
   const isbn = req.params.isbn;
   if (books[isbn]) {
     res.send(books[isbn]);
@@ -37,7 +41,7 @@ public_users.get('/isbn/:isbn', function (req, res) {
 });
 
 // Get book details based on author
-public_users.get('/author/:author', function (req, res) {
+public_users.get("/author/:author", function (req, res) {
   const author = req.params.author;
   let booksByAuthor = [];
 
@@ -47,7 +51,7 @@ public_users.get('/author/:author', function (req, res) {
         isbn: isbn,
         title: books[isbn].title,
         author: books[isbn].author,
-        reviews: books[isbn].reviews
+        reviews: books[isbn].reviews,
       });
     }
   }
@@ -60,7 +64,7 @@ public_users.get('/author/:author', function (req, res) {
 });
 
 // Get all books based on title
-public_users.get('/title/:title', function (req, res) {
+public_users.get("/title/:title", function (req, res) {
   const title = req.params.title;
   let booksByTitle = [];
 
@@ -70,7 +74,7 @@ public_users.get('/title/:title', function (req, res) {
         isbn: isbn,
         title: books[isbn].title,
         author: books[isbn].author,
-        reviews: books[isbn].reviews
+        reviews: books[isbn].reviews,
       });
     }
   }
@@ -83,7 +87,7 @@ public_users.get('/title/:title', function (req, res) {
 });
 
 // Get book review
-public_users.get('/review/:isbn', function (req, res) {
+public_users.get("/review/:isbn", function (req, res) {
   const isbn = req.params.isbn;
   if (books[isbn]) {
     res.send(books[isbn].reviews);
@@ -95,7 +99,7 @@ public_users.get('/review/:isbn', function (req, res) {
 // ========== ASYNC/AWAIT AND PROMISES IMPLEMENTATION ==========
 
 // Task 10: Get all books using async/await
-public_users.get('/async/books', async function (req, res) {
+public_users.get("/async/books", async function (req, res) {
   try {
     // Simulate async operation
     const getAllBooks = () => {
@@ -109,12 +113,14 @@ public_users.get('/async/books', async function (req, res) {
     const allBooks = await getAllBooks();
     res.send(JSON.stringify(allBooks, null, 4));
   } catch (error) {
-    res.status(500).json({ message: "Error retrieving books", error: error.message });
+    res
+      .status(500)
+      .json({ message: "Error retrieving books", error: error.message });
   }
 });
 
 // Task 11: Get book details based on ISBN using Promises
-public_users.get('/async/isbn/:isbn', function (req, res) {
+public_users.get("/async/isbn/:isbn", function (req, res) {
   const isbn = req.params.isbn;
 
   const getBookByISBN = new Promise((resolve, reject) => {
@@ -128,12 +134,12 @@ public_users.get('/async/isbn/:isbn', function (req, res) {
   });
 
   getBookByISBN
-    .then(book => res.send(book))
-    .catch(error => res.status(404).json(error));
+    .then((book) => res.send(book))
+    .catch((error) => res.status(404).json(error));
 });
 
 // Task 12: Get book details based on Author using Promises
-public_users.get('/async/author/:author', function (req, res) {
+public_users.get("/async/author/:author", function (req, res) {
   const author = req.params.author;
 
   const getBooksByAuthor = new Promise((resolve, reject) => {
@@ -145,7 +151,7 @@ public_users.get('/async/author/:author', function (req, res) {
             isbn: isbn,
             title: books[isbn].title,
             author: books[isbn].author,
-            reviews: books[isbn].reviews
+            reviews: books[isbn].reviews,
           });
         }
       }
@@ -159,12 +165,12 @@ public_users.get('/async/author/:author', function (req, res) {
   });
 
   getBooksByAuthor
-    .then(books => res.send(books))
-    .catch(error => res.status(404).json(error));
+    .then((books) => res.send(books))
+    .catch((error) => res.status(404).json(error));
 });
 
 // Task 13: Get book details based on Title using Promises
-public_users.get('/async/title/:title', function (req, res) {
+public_users.get("/async/title/:title", function (req, res) {
   const title = req.params.title;
 
   const getBooksByTitle = new Promise((resolve, reject) => {
@@ -176,7 +182,7 @@ public_users.get('/async/title/:title', function (req, res) {
             isbn: isbn,
             title: books[isbn].title,
             author: books[isbn].author,
-            reviews: books[isbn].reviews
+            reviews: books[isbn].reviews,
           });
         }
       }
@@ -190,8 +196,8 @@ public_users.get('/async/title/:title', function (req, res) {
   });
 
   getBooksByTitle
-    .then(books => res.send(books))
-    .catch(error => res.status(404).json(error));
+    .then((books) => res.send(books))
+    .catch((error) => res.status(404).json(error));
 });
 
 module.exports.general = public_users;
